@@ -1,0 +1,41 @@
+﻿# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build outputs
+bin/
+obj/
+out/
+publish/
+
+# Rider/IDE
+.idea/
+.vscode/
+
+# NuGet
+*.nupkg
+.nuget/
+
+# ASP.NET / .NET Core
+appsettings.*.Development.json
+secrets.json
+UserSecrets/*
+IISExpress/
+
+# Logs, databases, test results
+*.log
+*.sqlite
+*.db
+TestResults/
+coverage/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Node / frontend (if present)
+node_modules/
+dist/
