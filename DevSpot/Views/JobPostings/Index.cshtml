@@ -1,0 +1,114 @@
+﻿@using DevSpot.Constants;
+@model IEnumerable<DevSpot.Models.JobPosting>
+
+@{
+    ViewData["Title"] = "Job Postings";
+}
+<h1 class="text-center m-5"> All developer jobs</h1>
+
+<div class="container py-4" style="max-width: 900px;">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Job Postings</h1>
+            <p class="text-muted mb-0 small">@Model.Count() anunțuri disponibile</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">+ Adaugă anunț</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center text-muted border rounded-3 py-5">
+            <p class="mb-1">Nu există niciun anunț momentan.</p>
+            <small>Adaugă primul anunț folosind butonul de mai sus.</small>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3">
+            @foreach (var jobPosting in Model)
+            {
+                <div class="card border-0 shadow-sm job-card"
+                     id="job-posting-@jobPosting.Id">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+
+                            <div class="flex-grow-1" style="min-width: 260px;">
+                                <h5 class="card-title fw-semibold mb-1">@jobPosting.Title</h5>
+                                <h6 class="text-primary mb-2">@jobPosting.Company</h6>
+
+                                <p class="card-text text-secondary small mb-3">
+                                    @{
+                                        var desc = jobPosting.Description ?? "";
+                                    }
+                                    @(desc.Length > 300 ? desc.Substring(0, 300) + "…" : desc)
+                                </p>
+
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge rounded-pill text-bg-light border fw-normal">
+                                        📍 @jobPosting.Location
+                                    </span>
+                                    <span class="badge rounded-pill text-bg-light border fw-normal">
+                                        🗓 @jobPosting.PostedDate.ToString("dd MMM yyyy")
+                                    </span>
+                                </div>
+                            </div>
+                            @if(User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Employer))
+                            {
+                                <div >
+                                    <button onclick="deleteJobPosting( @jobPosting.Id )" class="btn btn-outline-danger btn-sm text-nowrap">
+                                        Delete
+                                    </button>
+                                </div>
+                            }
+                            <div class="text-end">
+                                <a asp-action="Details" asp-route-id="@jobPosting.Id"
+                                   class="btn btn-outline-primary btn-sm text-nowrap">
+                                    Vezi detalii
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts{
+    <script>    
+        function deleteJobPosting (id){
+           if( confirm("Are you sure you want to delete this job posting?")){
+               
+               
+               $.ajax({
+                    url: "@Url.Action("Delete", "JobPostings")/" + id,
+                    type: 'delete',
+                    success: function(result) {
+                        // Reload the page or remove the deleted job posting from the DOM
+                        $("#job-posting-" + id).remove(); 
+                    },
+                    error: function(xhr, status, error) {
+                        alert('Error deleting job posting: ' + error);
+                    }
+                });
+           }
+        }
+    </script>
+
+}
+
+
+<style>
+    .job-card {
+        border-left: 4px solid var(--bs-primary) !important;
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+        .job-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.1) !important;
+        }
+</style>
+
